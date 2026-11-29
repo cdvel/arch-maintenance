@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [2.1.0] - 2026-11-22
+## [2.1.0] - 2026-11-29
 
 ### Added
 
@@ -102,6 +102,7 @@ Initial release: a single root script with a biweekly systemd timer, based on Fe
 - Options to skip steps (`--no-update`, `--no-cache-clean`, `--no-orphans`, `--no-journal-clean`, `--no-backup`, `--no-flatpak`, `--no-flatpak-reinstall`), plus `--yes`, `--yolo` and `--dry-run`.
 - `setup_maintenance.sh` to install the script, a biweekly systemd service and timer, and a logrotate config.
 
+[2.1.0]: https://github.com/cdvel/arch-maintenance/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/cdvel/arch-maintenance/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/cdvel/arch-maintenance/compare/v1.0.0...v2.0.0
 [1.0.1]: https://github.com/cdvel/arch-maintenance/compare/v1.0.0...v1.0.1
