@@ -21,6 +21,8 @@ expect() {
   elif grep -qF -- "$2" <<<"$OUT"; then echo "ok:   $1"; else echo "FAIL: $1 (missing: $2)"; fail=1; fi
 }
 run() { OUT=$("$BIN" "$@" 2>&1) && RC=0 || RC=$?; }
+# expect_rc "description" code -- asserts the exit status of the last run
+expect_rc() { if [[ $RC -eq $2 ]]; then echo "ok:   $1"; else echo "FAIL: $1 (got exit $RC)"; fail=1; fi; }
 
 # rpc <name> <base> <version> <maintainer|null> <modified> [out_of_date]
 rpc() {
@@ -70,7 +72,7 @@ expect "locally built package recorded as not on the AUR" "$(printf 'mine\t1.0-1
 expect "split package keyed by its base" "$(printf 'theta\t1.0-1\ttim')"
 run aur check
 expect "clean state matches the baseline" "9 AUR packages match the baseline"
-[[ $RC -eq 0 ]] && echo "ok:   exit 0 without drift" || { echo "FAIL: exit $RC without drift"; fail=1; }
+expect_rc "exit 0 without drift" 0
 
 echo "== drift"
 {
@@ -85,7 +87,7 @@ echo "== drift"
 } | write_rpc
 echo "changed" >"$FX/PKGBUILD/delta"
 run aur check
-[[ $RC -eq 1 ]] && echo "ok:   exit 1 on drift" || { echo "FAIL: exit $RC on drift"; fail=1; }
+expect_rc "exit 1 on drift" 1
 expect "maintainer change" "alpha: maintainer changed from alice to mallory"
 expect "removal from the AUR" "gamma: no longer on the AUR (was maintained by carol)"
 expect "silent PKGBUILD change" "delta: PKGBUILD changed without a version change"
@@ -119,7 +121,7 @@ echo "== AUR unreachable"
 rm "$FX/rpc.json"
 run aur check
 expect "skips with a message" "Drift check skipped: could not query the AUR"
-[[ $RC -eq 0 ]] && echo "ok:   exit 0 when the AUR is unreachable" || { echo "FAIL: exit $RC"; fail=1; }
+expect_rc "exit 0 when the AUR is unreachable" 0
 
 echo "== disabled"
 OUT=$(ARCH_MAINT_AUR_CHECK=0 "$BIN" aur check 2>&1) && RC=0 || RC=$?
